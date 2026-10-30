@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration | DydyShop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { background: #f6f5f0; }
+    .sidebar { background: #102d23; min-height: 100vh; color: white; }
+    .sidebar h3 { color: #d6b36a; font-family: "Playfair Display", Georgia, serif; }
+    .panel { border: 1px solid #e7e2d7; border-radius: 14px; }
+    .hidden { display: none !important; }
+    #loginPanel { padding-top: clamp(3rem, 12vh, 8rem) !important; }
+    #loginPanel .panel { padding: 2rem !important; }
+    #loginPanel h2 { color: #102d23; }
+    #adminPanel main { min-height: 100vh; }
+    #adminPanel .btn-primary { background: #173f31; border-color: #173f31; }
+    #adminPanel .btn-primary:hover { background: #102d23; border-color: #102d23; }
+    .admin-product-tools .form-control, .admin-product-tools .form-select { min-height: 44px; }
+    .admin-stock-editor { min-width: 150px; }
+    .admin-stock-editor input { width: 78px; min-width: 68px; }
+    .admin-stock-editor span { color: #66736a; font-size: .8rem; }
+    #productForm { scroll-margin-top: 20px; }
+    #productsView, #ordersView, #adminPanel main { min-width: 0; }
+    #adminPanel .table-responsive { max-width: 100%; overflow-x: auto; }
+    #adminPanel .alert { overflow-wrap: anywhere; }
+    #productsBody tr { transition: background-color .18s ease; }
+    #productsBody tr:hover { background-color: #f9f6ee; }
+    @media (max-width: 767.98px) {
+      .sidebar { min-height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .sidebar h3, .sidebar p, .sidebar hr { grid-column: 1 / -1; margin-bottom: .25rem; }
+      .sidebar [data-view] { margin: 0 !important; min-height: 44px; }
+      .sidebar [data-view].is-active { color: #102d23; background: #d6b36a; border-color: #d6b36a; }
+      .sidebar #logoutBtn { grid-column: 1 / -1; margin: .25rem 0 0 !important; }
+      #adminPanel main { min-height: 0; }
+      .admin-mobile-table thead { display: none; }
+      .admin-mobile-table.table { display: block; width: 100%; }
+      .admin-mobile-table tbody { display: grid; gap: .75rem; }
+      .admin-mobile-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem .85rem;
+        padding: .8rem;
+        border: 1px solid #e7e2d7;
+        border-radius: 12px;
+        background: #fff;
+      }
+      .admin-mobile-table tbody td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: .25rem;
+        padding: .25rem !important;
+        border: 0;
+        overflow-wrap: anywhere;
+      }
+      .admin-mobile-table tbody td::before {
+        content: attr(data-label);
+        color: #66736a;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+      }
+      .admin-mobile-table tbody td:first-child,
+      .admin-mobile-table tbody td:nth-child(2),
+      .admin-mobile-table tbody td:last-child { grid-column: 1 / -1; }
+      .products-admin-table tbody td:nth-child(4) { grid-column: 1 / -1; }
+      .admin-mobile-table tbody td:first-child { color: #66736a; font-size: .8rem; }
+      .admin-mobile-table .admin-stock-editor { min-width: 0; flex-wrap: wrap; }
+      .admin-mobile-table .admin-stock-editor input { width: 85px; min-height: 42px; }
+      .admin-mobile-table .admin-stock-editor .btn { min-width: 48px; min-height: 42px; }
+      .admin-mobile-table .admin-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .admin-mobile-table .admin-actions .btn { flex: 1 1 115px; min-height: 42px; white-space: normal; }
+      .admin-mobile-table select { min-height: 42px; }
+    }
+    @media (max-width: 575.98px) {
+      #adminPanel main { padding: 1rem !important; }
+      #newProductBtn { width: 100%; }
+      #productFormActions { flex-direction: column; }
+      #productFormActions .btn { width: 100%; min-height: 44px; }
+      .admin-stock-editor { min-width: 145px; }
+      .admin-stock-editor input { width: 64px; }
+      .sidebar { padding: 1rem !important; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sidebar h3 { animation: adminBrandGlow 3.5s ease-in-out infinite alternate; }
+      @keyframes adminBrandGlow {
+        from { text-shadow: 0 0 0 rgba(214, 179, 106, 0); }
+        to { text-shadow: 0 0 16px rgba(214, 179, 106, .45); }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Connexion administrateur -->
+  <div class="container py-5" id="loginPanel" style="max-width: 460px;">
+    <div class="card panel shadow-sm p-4">
+      <h2 class="mb-2">DydyShop Admin</h2>
+      <p class="text-secondary">Connectez-vous pour gérer votre boutique.</p>
+
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label" for="email">Email administrateur</label>
+          <input class="form-control" id="email" type="email" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="password">Mot de passe</label>
+          <input class="form-control" id="password" type="password" required>
+        </div>
+
+        <button class="btn btn-dark w-100" type="submit">Se connecter</button>
+        <p class="text-danger mt-3 mb-0" id="loginError"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tableau de bord -->
+  <div id="adminPanel" class="hidden">
+    <div class="row g-0">
+
+      <aside class="col-12 col-md-3 col-xl-2 sidebar p-4">
+        <h3>DydyShop</h3>
+        <p class="small text-white-50">Administration</p>
+        <hr>
+
+        <button class="btn btn-outline-light w-100 mb-2 is-active" data-view="products" aria-pressed="true">
+          Produits
+        </button>
+
+        <button class="btn btn-outline-light w-100 mb-2" data-view="orders" aria-pressed="false">
+          Commandes
+        </button>
+
+        <button class="btn btn-outline-warning w-100 mt-4" id="logoutBtn">
+          Déconnexion
+        </button>
+      </aside>
+
+      <main class="col-12 col-md-9 col-xl-10 p-3 p-sm-4 p-lg-5">
+        <h1 class="h3 mb-4">Tableau de bord</h1>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4">
+            <div class="card panel p-3">
+          <span class="text-secondary">Produits enregistrés</span>
+              <strong class="fs-3" id="productCount">0</strong>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4">
+            <div class="card panel p-3">
+              <span class="text-secondary">Commandes chargées</span>
+              <strong class="fs-3" id="orderCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="notice" class="alert hidden"></div>
+
+        <!-- Gestion des produits -->
+        <section id="productsView">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4">Gestion des produits</h2>
+            <button class="btn btn-primary" id="newProductBtn">
+              + Ajouter un produit
+            </button>
+          </div>
+
+          <div class="row g-2 mb-3 admin-product-tools">
+            <div class="col-md-6">
+              <label class="visually-hidden" for="productSearch">Rechercher un produit</label>
+              <input class="form-control" id="productSearch" type="search" placeholder="Rechercher par nom ou numéro…">
+            </div>
+            <div class="col-md-4">
+              <label class="visually-hidden" for="productCategoryFilter">Filtrer par catégorie</label>
+              <select class="form-select" id="productCategoryFilter">
+                <option value="">Toutes les catégories</option>
+                <option value="Pagne">Pagne</option>
+                <option value="Kente">Kente</option>
+                <option value="Wax">Wax</option>
+                <option value="Fancy">Fancy</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-outline-secondary w-100" id="refreshProductsBtn" type="button">Actualiser</button>
+            </div>
+          </div>
+          <p class="small text-secondary" id="productResultCount" aria-live="polite"></p>
+
+          <form id="productForm" class="card panel shadow-sm p-3 mb-4 hidden">
+            <h3 class="h5" id="formTitle">Nouveau produit</h3>
+
+            <input type="hidden" id="productId">
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="pName">Nom</label>
+                <input class="form-control" id="pName" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pBoutique">Boutique ID</label>
+                <input class="form-control" id="pBoutique" type="number" min="1" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pPrice">Prix (FCFA)</label>
+                <input class="form-control" id="pPrice" type="number" min="1" step="1" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" id="pStockLabel" for="pStock">Métrage restant (m)</label>
+                <input class="form-control" id="pStock" type="number" min="0" step="1" value="0" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pCategory">Catégorie</label>
+                <select class="form-select" id="pCategory" required>
+                  <option value="Pagne">Pagne</option>
+                  <option value="Fancy">Fancy</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="pImage">URL de l'image</label>
+                <input class="form-control" id="pImage">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label" for="pDescription">Description</label>
+                <textarea class="form-control" id="pDescription" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="mt-3 d-flex gap-2" id="productFormActions">
+              <button class="btn btn-success" type="submit">Enregistrer</button>
+              <button class="btn btn-secondary" type="button" id="cancelFormBtn">Annuler</button>
+            </div>
+          </form>
+
+          <div class="card panel shadow-sm p-3 table-responsive">
+            <table class="table table-hover align-middle mb-0 admin-mobile-table products-admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nom</th>
+                  <th>Prix</th>
+                  <th>Stock / mètres</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Gestion des commandes -->
+        <section id="ordersView" class="hidden">
+          <h2 class="h4 mb-3">Gestion des commandes</h2>
+
+          <div class="card panel shadow-sm p-3 table-responsive">
+            <table class="table table-hover align-middle mb-0 admin-mobile-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client</th>
+                  <th>Total</th>
+                  <th>Statut</th>
+                  <th>Mettre à jour</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const money = value =>
+  new Intl.NumberFormat('fr-FR').format(Number(value || 0));
+
+let products = [];
+let orders = [];
+const statusLabels = {
+  pending: 'En attente',
+  confirmed: 'Confirmée',
+  shipped: 'Expédiée',
+  delivered: 'Livrée',
+  cancelled: 'Annulée'
+};
+
+// Appels API
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    },
+    ...options
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Une erreur est survenue.');
+  }
+
+  return data;
+}
+
+// Messages
+function notice(message, type = 'success') {
+  $('notice').className = 'alert alert-' + type;
+  $('notice').textContent = message;
+}
+
+// Protection contre l'injection HTML
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+// Vérification de la session
+async function checkSession() {
+  const data = await api('/api/auth/moi');
+
+  if (data.user?.role === 'admin') {
+    $('loginPanel').classList.add('hidden');
+    $('adminPanel').classList.remove('hidden');
+    await loadProducts();
+  }
+}
+
+// Connexion
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('loginError').textContent = '';
+
+  try {
+    const data = await api('/api/auth/connexion', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('email').value,
+        password: $('password').value
+      })
+    });
+
+    if (data.user?.role !== 'admin') {
+      await api('/api/auth/deconnexion', { method: 'POST' });
+      throw new Error('Ce compte n’est pas administrateur.');
+    }
+
+    $('loginPanel').classList.add('hidden');
+    $('adminPanel').classList.remove('hidden');
+    await loadProducts();
+
+  } catch (error) {
+    $('loginError').textContent = error.message;
+  }
+});
+
+// Chargement des produits, actifs et désactivés
+async function loadProducts() {
+  try {
+    products = await api('/api/admin/produits');
+    $('productCount').textContent = products.length;
+    renderProducts();
+  } catch (error) {
+    notice(error.message, 'danger');
+  }
+}
+
+function renderProducts() {
+  const query = $('productSearch').value.trim().toLowerCase();
+  const category = $('productCategoryFilter').value;
+  const filtered = products.filter(p => {
+    const searchable = `${p.id} ${p.name} ${p.category}`.toLowerCase();
+    return searchable.includes(query) && (!category || p.category === category);
+  });
+
+  $('productResultCount').textContent = `${filtered.length} produit(s) affiché(s) sur ${products.length}`;
+  $('productsBody').innerHTML = filtered.length ? filtered.map(p => `
+      <tr>
+        <td data-label="Référence">N° ${p.id}</td>
+
+        <td data-label="Produit">
+          ${escapeHTML(p.name)}
+          ${Number(p.is_active) === 0
+            ? '<span class="badge text-bg-secondary">Désactivé</span>'
+            : ''}
+        </td>
+
+        <td data-label="Prix">${money(p.price_xof)} FCFA</td>
+        <td data-label="Stock">
+          <div class="d-flex align-items-center gap-2 admin-stock-editor">
+            <input class="form-control form-control-sm" type="number" min="0" step="1"
+                   value="${Number(p.stock)}" data-stock-input="${p.id}"
+                   aria-label="${p.category === 'Pagne' ? 'Métrage restant en mètres' : 'Stock disponible'} pour ${escapeHTML(p.name)}">
+            <span>${p.category === 'Pagne' ? 'm' : 'u.'}</span>
+            <button class="btn btn-sm btn-outline-success" type="button" data-stock-save="${p.id}" aria-label="Enregistrer le stock de ${escapeHTML(p.name)}">Enregistrer</button>
+          </div>
+        </td>
+
+        <td data-label="Actions">
+          <div class="admin-actions">
+          <button class="btn btn-sm btn-outline-primary"
+                  data-edit="${p.id}">
+            Modifier la fiche
+          </button>
+
+          ${Number(p.is_active) === 0
+            ? `<button class="btn btn-sm btn-outline-success"
+                       data-activate="${p.id}">
+                 Réactiver
+               </button>`
+            : `<button class="btn btn-sm btn-outline-danger"
+                       data-disable="${p.id}">
+                 Désactiver
+               </button>`}
+          </div>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" class="text-center text-secondary py-4">Aucun produit trouvé. Essayez un autre nom ou filtre.</td></tr>';
+}
+
+$('productSearch').addEventListener('input', renderProducts);
+$('productCategoryFilter').addEventListener('change', renderProducts);
+$('refreshProductsBtn').addEventListener('click', loadProducts);
+
+// Formulaire produit
+function openProduct(p = null) {
+  $('productForm').classList.remove('hidden');
+
+  $('formTitle').textContent =
+    p ? 'Modifier le produit' : 'Nouveau produit';
+
+  $('productId').value = p?.id || '';
+  $('pName').value = p?.name || '';
+  $('pBoutique').value = p?.boutique_id || products[0]?.boutique_id || '';
+  $('pPrice').value = p?.price_xof ?? '';
+  $('pStock').value = p?.stock ?? 0;
+  $('pCategory').value = p?.category || 'Pagne';
+  $('pImage').value = p?.image_url || '';
+  $('pDescription').value = p?.description || '';
+  updateStockLabel();
+  $('productForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('pName').focus({ preventScroll: true });
+}
+
+function updateStockLabel() {
+  $('pStockLabel').textContent = $('pCategory').value === 'Pagne'
+    ? 'Métrage restant (m)'
+    : 'Stock disponible (unités)';
+}
+
+$('pCategory').addEventListener('change', updateStockLabel);
+
+$('newProductBtn').addEventListener('click', () => openProduct());
+
+$('cancelFormBtn').addEventListener('click', () => {
+  $('productForm').classList.add('hidden');
+});
+
+// Clics sur les actions des produits
+$('productsBody').addEventListener('click', async event => {
+  const button = event.target.closest('button');
+
+  if (!button) return;
+
+  const editId = button.dataset.edit;
+  const stockSaveId = button.dataset.stockSave;
+  const disableId = button.dataset.disable;
+  const activateId = button.dataset.activate;
+
+  if (stockSaveId) {
+    const input = $('productsBody').querySelector(`[data-stock-input="${stockSaveId}"]`);
+    const stock = Number(input?.value);
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+      notice('Saisissez un stock entier égal ou supérieur à zéro.', 'warning');
+      input?.focus();
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      await api('/api/admin/produits/' + stockSaveId, {
+        method: 'PATCH',
+        body: JSON.stringify({ stock })
+      });
+      notice('Métrage / stock enregistré.');
+      await loadProducts();
+    } catch (error) {
+      button.disabled = false;
+      notice(error.message, 'danger');
+    }
+    return;
+  }
+
+  // Modifier
+  if (editId) {
+    const product = products.find(
+      p => String(p.id) === editId
+    );
+
+    if (product) openProduct(product);
+    return;
+  }
+
+  // Désactiver
+  if (disableId) {
+    if (!confirm('Désactiver ce produit ?')) return;
+
+    try {
+      await api('/api/admin/produits/' + disableId, {
+        method: 'DELETE'
+      });
+
+      notice('Produit désactivé.');
+      await loadProducts();
+
+    } catch (error) {
+      notice(error.message, 'danger');
+    }
+
+    return;
+  }
+
+  // Réactiver
+  if (activateId) {
+    try {
+      await api('/api/admin/produits/' + activateId, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_active: 1 })
+      });
+
+      notice('Produit réactivé.');
+      await loadProducts();
+
+    } catch (error) {
+      notice(error.message, 'danger');
+    }
+  }
+});
+
+// Enregistrement d'un produit
+$('productForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const id = $('productId').value;
+
+  const body = {
+    name: $('pName').value.trim(),
+    boutique_id: Number($('pBoutique').value),
+    price_xof: Number($('pPrice').value),
+    stock: Number($('pStock').value),
+    category: $('pCategory').value.trim(),
+    image_url: $('pImage').value.trim(),
+    description: $('pDescription').value.trim()
+  };
+
+  try {
+    if (id) {
+      delete body.boutique_id;
+
+      await api('/api/admin/produits/' + id, {
+        method: 'PATCH',
+        body: JSON.stringify(body)
+      });
+
+    } else {
+      await api('/api/admin/produits', {
+        method: 'POST',
+        body: JSON.stringify(body)
+      });
+    }
+
+    $('productForm').classList.add('hidden');
+    notice('Produit enregistré.');
+    await loadProducts();
+
+  } catch (error) {
+    notice(error.message, 'danger');
+  }
+});
+
+// Chargement des commandes
+async function loadOrders() {
+  try {
+    orders = await api('/api/admin/commandes');
+    $('orderCount').textContent = orders.length;
+
+    $('ordersBody').innerHTML = orders.map(o => `
+      <tr>
+        <td data-label="Commande">N° ${o.id}</td>
+        <td data-label="Client">${escapeHTML(o.customer_name || o.customer_email || '')}</td>
+        <td data-label="Total">${money(o.total_xof)} FCFA</td>
+        <td data-label="Statut">${escapeHTML(statusLabels[o.status] || o.status)}</td>
+
+        <td data-label="Mettre à jour">
+          <select class="form-select form-select-sm"
+                  data-status="${o.id}"
+                  aria-label="Modifier le statut de la commande ${o.id}">
+            ${['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
+              .map(s => `
+                <option value="${s}" ${s === o.status ? 'selected' : ''}>
+                  ${statusLabels[s]}
+                </option>
+              `).join('')}
+          </select>
+        </td>
+      </tr>
+    `).join('');
+
+  } catch (error) {
+    notice(error.message, 'danger');
+  }
+}
+
+// Modification du statut d'une commande
+$('ordersBody').addEventListener('change', async event => {
+  const id = event.target.dataset.status;
+
+  if (!id) return;
+
+  try {
+    await api('/api/admin/commandes/' + id + '/statut', {
+      method: 'PATCH',
+      body: JSON.stringify({ status: event.target.value })
+    });
+
+    notice('Statut de commande mis à jour.');
+    await loadOrders();
+
+  } catch (error) {
+    notice(error.message, 'danger');
+  }
+});
+
+// Navigation entre les sections
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const view = button.dataset.view;
+
+    $('productsView').classList.toggle(
+      'hidden',
+      view !== 'products'
+    );
+
+    $('ordersView').classList.toggle(
+      'hidden',
+      view !== 'orders'
+    );
+
+    document.querySelectorAll('[data-view]').forEach(item => {
+      const isActive = item.dataset.view === view;
+      item.classList.toggle('is-active', isActive);
+      item.setAttribute('aria-pressed', String(isActive));
+    });
+
+    if (view === 'orders') {
+      await loadOrders();
+    }
+  });
+});
+
+// Déconnexion
+$('logoutBtn').addEventListener('click', async () => {
+  try {
+    await api('/api/auth/deconnexion', { method: 'POST' });
+    location.reload();
+
+  } catch (error) {
+    notice(error.message, 'danger');
+  }
+});
+
+// Vérification initiale
+checkSession().catch(() => {});
+</script>
+
+</body>
+</html>

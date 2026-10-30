@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+logs/
+Thumbs.db
+.DS_Store
+database/*.sql.gz
+
+# Full production schema is not required by the read-only demo.
+database/dydyshop.sql
