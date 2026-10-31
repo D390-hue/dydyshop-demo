@@ -51,15 +51,13 @@ Le serveur crée le compte administrateur initial à son premier démarrage si `
 ## Important avant une mise en production
 Ce dépôt est un MVP de départ, pas une plateforme prête à encaisser des paiements. Il reste notamment à construire l'interface de connexion/administration, le bouton WhatsApp avec un numéro officiel vérifié, la politique de livraison par pays, les frais de transport, les e-mails de confirmation, la protection anti-CSRF adaptée à la configuration, la limitation de tentatives de connexion, les tests et la configuration de production. Les frais de livraison ne sont pas inclus dans le total des produits. Les possibilités de livraison internationale doivent être confirmées selon le pays.
 
-## Démo temporaire gratuite sur Render + TiDB Cloud
+## Démo gratuite sur Cloudflare Pages
 
-Railway suspend actuellement les nouvelles inscriptions; cette procédure utilise donc Render et TiDB Cloud à la place.
+La démo Cloudflare est en lecture seule et ne nécessite pas MySQL ni TiDB. Elle sert le site statique et expose seulement les API de catalogue depuis `database/demo-catalog.json`. Les commandes, l’authentification et l’administration sont désactivées; `admin.html` est exclu du déploiement. Aucun compte client, commande ni secret n’est envoyé.
 
-La configuration `render.yaml` déploie le serveur Node en mode démo, avec les routes d’administration et de commande désactivées. Le catalogue de démonstration est chargé depuis `database/demo-catalog.json`; aucun compte client, commande ni contact de boutique n’est exporté.
+1. Crée un compte Cloudflare gratuit et vérifie ton adresse e-mail. Si le tableau demande une carte ou une offre payante, arrête-toi sans saisir de moyen de paiement.
+2. Ouvre **Workers & Pages**, puis crée un projet Pages relié à GitHub. Autorise l’accès au dépôt privé `D390-hue/dydyshop-demo` uniquement si cette option limitée est proposée.
+3. Sélectionne la branche `main`. Laisse le répertoire racine vide, saisis `npm run cloudflare:build` comme commande de build, et `dist` comme répertoire de sortie. Aucun secret ni aucune variable de base de données n’est requis.
+4. Lance le déploiement. Cloudflare attribuera une adresse `pages.dev` à partager pour l’essai.
 
-1. Crée une instance **TiDB Cloud Starter** en mode MySQL-compatible et récupère ses paramètres de connexion publique (`host`, port `4000`, utilisateur, mot de passe et base).
-2. Place le code dans un dépôt Git privé. N’ajoute jamais `.env`; le modèle `.env.example` ne contient que des valeurs factices.
-3. Dans Render, connecte le dépôt et crée le Blueprint à partir de `render.yaml`. Choisis le plan **Free** et renseigne les paramètres TiDB demandés par Render. Le secret de session est généré par Render.
-4. Attends que le contrôle de santé `/api/sante` passe, puis partage l’URL `onrender.com`.
-
-Limites de cette démo : l’instance web Render gratuite s’endort après 15 minutes sans visite et le premier chargement peut prendre environ une minute. Le quota gratuit TiDB est plafonné; ne passe à aucun plan payant pour cette démonstration. Les données de catalogue envoyées sont celles du seul fichier d’export de démo.
+Le script de build copie le site dans `dist`, génère les fonctions API de catalogue et retire la page d’administration. Les images du catalogue sont publiques sur le site de démonstration. Les commandes et la connexion ne sont pas disponibles dans cette version.

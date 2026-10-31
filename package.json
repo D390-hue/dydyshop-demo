@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "demo:export": "node scripts/export-demo-catalog.js"
+    "demo:export": "node scripts/export-demo-catalog.js",
+    "cloudflare:build": "node scripts/build-cloudflare-pages.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
