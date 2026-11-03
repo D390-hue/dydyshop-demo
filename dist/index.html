@@ -1,0 +1,396 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>DydyShop | Pagnes africains authentiques</title>
+
+  <meta
+    name="description"
+    content="Découvrez les pagnes africains de DydyShop : des motifs authentiques, des couleurs uniques et des commandes préparées au Togo."
+  >
+
+  <meta name="theme-color" content="#123c2d">
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="storefront">
+
+<div class="announcement-bar">
+  <div class="container d-flex justify-content-center align-items-center gap-2">
+    <span aria-hidden="true">✦</span>
+    <span>Des pagnes choisis avec soin, préparés au Togo</span>
+  </div>
+</div>
+
+<div id="demoModeBanner" class="demo-mode-banner" role="status" hidden>
+  Démo de consultation : les commandes sont désactivées. N’entre aucune coordonnée personnelle.
+</div>
+
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-lg navbar-dark nav-dydy sticky-top">
+  <div class="container">
+
+    <a
+      class="navbar-brand brand-dydy brand-orbit-link"
+      href="/"
+      aria-label="DydyShop - Accueil"
+    >
+      <span class="brand-orbit" aria-hidden="true">
+        <img src="/images/DydyShop_logo.png" alt="" class="logo-dydy">
+      </span>
+      <span class="brand-wordmark">Dydy<span>Shop</span></span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navMain"
+      aria-controls="navMain"
+      aria-expanded="false"
+      aria-label="Ouvrir le menu"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+
+        <li class="nav-item">
+          <a class="nav-link" href="#accueil">Accueil</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#boutiques">Boutiques</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#catalogue">Catalogue</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#livraison">Livraison</a>
+        </li>
+
+        <li class="nav-item">
+  <a
+    href="/panier.html"
+    class="btn btn-outline-light"
+    id="cartButton"
+  >
+    Mon panier
+    <span class="badge bg-warning text-dark ms-1" id="cartCount">0</span>
+  </a>
+</li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- DEVISES -->
+<div class="currency-selector py-2">
+  <div class="container d-flex justify-content-end align-items-center gap-2">
+    <label for="currencySelect" class="mb-0">Devise :</label>
+
+    <select
+      id="currencySelect"
+      class="form-select form-select-sm"
+      style="width:auto"
+      aria-label="Choisir une devise"
+    >
+      <option value="XOF">XOF — Franc CFA</option>
+      <option value="EUR">EUR — Euro</option>
+      <option value="USD">USD — Dollar américain</option>
+      <option value="MAD">MAD — Dirham marocain</option>
+      <option value="GBP">GBP — Livre sterling</option>
+      <option value="CAD">CAD — Dollar canadien</option>
+      <option value="CHF">CHF — Franc suisse</option>
+      <option value="JPY">JPY — Yen japonais</option>
+    </select>
+    <small class="currency-note">Affichage indicatif · commande en XOF</small>
+    <small id="currencyStatus" class="currency-status" role="status" aria-live="polite"></small>
+  </div>
+</div>
+
+<!-- ACCUEIL -->
+<header id="accueil" class="hero">
+  <span class="hero-watermark" aria-hidden="true">DYDY</span>
+  <div class="container py-5">
+    <div class="row align-items-center g-5 py-lg-4">
+
+      <div class="col-lg-7">
+        <p class="eyebrow">L'HÉRITAGE TEXTILE AFRICAIN</p>
+
+        <h1 class="hero-title">
+          <span class="hero-title-line">Le pagne qui raconte</span>
+          <em class="hero-title-line">votre histoire.</em>
+        </h1>
+
+        <p class="lead mt-3">
+          Explorez une collection de pagnes africains aux couleurs
+          vibrantes et aux motifs inspirants. Chaque tissu apporte
+          une touche d'authenticité à votre style.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="#catalogue" class="btn btn-gold btn-lg">
+            <span>Découvrir la collection</span>
+            <span class="hero-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="#boutiques" class="btn btn-outline-dark btn-lg">
+            Nos boutiques
+          </a>
+        </div>
+
+        <p class="small mt-4 mb-0">
+          <span aria-hidden="true">✦</span>
+          Une sélection inspirée des traditions africaines
+        </p>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <img
+            src="/images/WhatsApp%20Image%202026-10-28%20at%2016.43.29%20(3).jpeg"
+            alt="Pagne aux motifs et couleurs vibrantes"
+            fetchpriority="high"
+          >
+          <span class="hero-orbit hero-orbit-one" aria-hidden="true"></span>
+          <span class="hero-orbit hero-orbit-two" aria-hidden="true"></span>
+          <div class="hero-image-note">
+            <span>Collection</span>
+            <strong>inspirée d’Afrique</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <a class="hero-scroll-cue" href="#boutiques" aria-label="Faire défiler vers les boutiques">
+    <span>Explorer DydyShop</span>
+    <span class="hero-scroll-icon" aria-hidden="true">⌄</span>
+  </a>
+</header>
+
+<main>
+
+  <section class="brand-values" aria-label="L’esprit DydyShop">
+    <div class="container">
+      <p><span aria-hidden="true">✦</span> Motifs expressifs</p>
+      <p><span aria-hidden="true">✦</span> Couleurs de caractère</p>
+      <p><span aria-hidden="true">✦</span> Une sélection basée au Togo</p>
+    </div>
+  </section>
+
+  <!-- BOUTIQUES -->
+  <section id="boutiques" class="container py-5">
+
+    <div class="section-heading mb-4">
+      <div>
+        <p class="eyebrow">NOS PARTENAIRES</p>
+        <h2>Explorez nos boutiques</h2>
+      </div>
+
+      <span class="muted">Des sélections à découvrir</span>
+    </div>
+
+    <div id="shops" class="row g-4" aria-live="polite">
+      <div class="col-12">
+        <p>Chargement des boutiques...</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CATALOGUE -->
+  <section id="catalogue" class="catalogue-section py-5">
+    <div class="container">
+
+      <div class="section-heading mb-4">
+        <div>
+          <p class="eyebrow">TROUVEZ VOTRE MOTIF</p>
+          <h2>Notre catalogue</h2>
+          <p class="muted mb-0">
+            Trouvez le tissu qui correspond à votre style.
+          </p>
+        </div>
+      </div>
+
+      <!-- RECHERCHE -->
+      <form id="catalogueSearchForm" class="row g-3 mb-4">
+
+        <div class="col-md-6">
+          <label for="searchInput" class="form-label">
+            Rechercher un produit
+          </label>
+
+          <input
+            id="searchInput"
+            class="form-control form-control-lg"
+            type="search"
+            placeholder="Ex. : wax, pagne coloré..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="col-md-3">
+          <label for="categoryInput" class="form-label">
+            Catégorie
+          </label>
+
+          <select
+            id="categoryInput"
+            class="form-select form-select-lg"
+          >
+            <option value="">Toutes les catégories</option>
+            <option value="Fancy">Fancy</option>
+            <option value="Pagne">Pagne</option>
+          </select>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+          <button
+            id="searchButton"
+            class="btn btn-dark btn-lg w-100"
+            type="button"
+          >
+            Rechercher
+          </button>
+        </div>
+
+      </form>
+
+      <!-- RÉSULTATS -->
+      <div
+        id="products"
+        class="row g-4"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <div class="col-12">
+          <p>Chargement des produits...</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIVRAISON -->
+  <section id="livraison" class="container py-5">
+    <div class="delivery-box">
+
+      <div>
+        <p class="eyebrow">DEPUIS LE TOGO</p>
+
+        <h2>Vos pagnes, où que vous soyez.</h2>
+
+        <p class="mb-0">
+          Nous préparons les commandes au Togo. Les frais, délais
+          et possibilités de livraison sont confirmés selon le pays
+          de destination avant expédition.
+        </p>
+      </div>
+
+      <div class="delivery-icon" aria-hidden="true">✦</div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- PIED DE PAGE -->
+<footer class="footer py-4">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+    <a class="fw-bold text-decoration-none" href="/">
+      DydyShop
+    </a>
+
+    <span>Les couleurs du Togo, partout dans le monde.</span>
+
+    <span>
+      © <span id="year"></span> DydyShop
+    </span>
+
+  </div>
+</footer>
+
+<!-- MODALE PANIER -->
+<div
+  class="modal fade"
+  id="cartModal"
+  tabindex="-1"
+  aria-labelledby="cartModalTitle"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="cartModalTitle">
+          Votre panier
+        </h2>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Fermer"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- ARTICLES DU PANIER -->
+        <div id="cartItems" aria-live="polite">
+          <p>Votre panier est vide.</p>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="d-flex justify-content-between align-items-center py-3">
+          <strong>Total des produits</strong>
+          <strong id="cartTotal">0 FCFA</strong>
+        </div>
+
+        <p class="small text-secondary">
+          Les frais de livraison ne sont pas inclus dans ce total.
+        </p>
+
+        <hr>
+
+        <div class="checkout-next-step">
+          <h3 class="h5 mb-2">Prêt à commander ?</h3>
+          <p class="small text-secondary mb-3">
+            Renseignez vos coordonnées et votre adresse à l’étape suivante.
+            Les frais et délais de livraison seront confirmés selon votre destination.
+          </p>
+          <a href="/panier.html" class="btn btn-gold btn-lg w-100">
+            Continuer vers la commande
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BIBLIOTHÈQUES -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JAVASCRIPT DU SITE -->
+<script src="/js/conversion.js"></script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>
