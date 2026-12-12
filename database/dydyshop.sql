@@ -67,11 +67,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 INSERT IGNORE INTO boutiques (name, slug, description, whatsapp)
 VALUES ('DydyShop Sélection', 'dydyshop-selection', 'Une sélection de pagnes africains disponibles au Togo, avec livraison internationale à confirmer selon la destination.', '22890000000');
 
--- Fancy conserve son visuel de démonstration ; Wax et Kente ne sont pas importés.
 INSERT INTO products (boutique_id, name, description, category, price_xof, stock, image_url)
-SELECT b.id, 'Collection Dydy F-001', 'Visuel illustratif pour la catégorie Fancy. Ce visuel ne représente pas un article disponible. Prix et stock à renseigner.', 'Fancy', 0, 0, '/images/categories/fancy-illustration.jpg'
+SELECT b.id, 'Pagne wax multicolore', 'Pagne wax aux motifs colorés. Contactez-nous pour confirmer la disponibilité et les frais de livraison.', 'Wax', 7500, 12, 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=900&q=80'
 FROM boutiques b WHERE b.slug='dydyshop-selection'
-AND NOT EXISTS (SELECT 1 FROM products p WHERE p.image_url='/images/categories/fancy-illustration.jpg' AND p.category='Fancy');
-
-SELECT id, name, price_xof, stock, image_url
-FROM products;
+AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name='Pagne wax multicolore');

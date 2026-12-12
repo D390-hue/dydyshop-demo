@@ -9,10 +9,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'dydyshop',
   waitForConnections: true,
   connectionLimit: 10,
-  charset: 'utf8mb4',
-  ...(process.env.DB_SSL === 'true'
-    ? { ssl: { minVersion: 'TLSv1.2' } }
-    : {})
+  charset: 'utf8mb4'
 });
 
 module.exports = pool;
